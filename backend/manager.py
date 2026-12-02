@@ -1084,6 +1084,9 @@ class Manager:
         # switched in .env reaches an existing container at its claude's next start
         tok = settings_store.get_oauth_token(self._slug(sess))
         tok_env = ["-e", f"CLAUDE_CODE_OAUTH_TOKEN={tok}"] if tok else []
+        # containers made from the session image before 02.12.2026 carry ANTHROPIC_DEFAULT_FABLE_MODEL=claude-fable-5,
+        # which held the /model picker's Fable on Fable 5: empty at launch, the alias takes the current Fable
+        tok_env += ["-e", "ANTHROPIC_DEFAULT_FABLE_MODEL="]
         _docker("exec", "-e", "IS_SANDBOX=1", *tok_env, c, "tmux", "new-session", "-d", "-s", "main",
                 "-x", "200", "-y", "50", "bash", "-lc", f"cd /workspace && {launch}")
         # enable mouse-wheel scrolling in terminal mode (forwards wheel to the TUI / enters copy-mode
