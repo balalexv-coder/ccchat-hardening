@@ -53,7 +53,7 @@ echo "==> deploying '$ENVN' @ $(git -C "$SRC_DIR" rev-parse --short HEAD) → $D
 mkdir -p "$DIR"
 # Mirror code into the deploy dir; runtime data (state/, work/) and .git are preserved.
 rsync -a --delete \
-  --exclude '.git' --exclude 'state' --exclude 'work' --exclude '.env' \
+  --exclude '.git' --exclude 'state' --exclude 'work' --exclude '.env' --exclude 'secrets' \
   --exclude '*.bak' --exclude '*.bak-*' --exclude '__pycache__' \
   "$SRC_DIR"/ "$DIR"/
 cd "$DIR"

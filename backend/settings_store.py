@@ -19,6 +19,10 @@ from pathlib import Path
 from . import jsonstore
 
 SETTINGS_FILE = Path(os.environ.get("CCCHAT_USER_SETTINGS", "/state/user-settings.json"))
+# One subscription for every user, chosen in .env: a file holding a `claude setup-token` value. When it is set (and
+# the file holds a token), every session authenticates with it, whatever token or credentials a user saved; switching
+# the subscription is pointing this at another file. Read at each use, so a new token needs no restart of the app.
+SERVER_TOKEN_FILE = os.environ.get("CCCHAT_OAUTH_TOKEN_FILE", "")
 _LOCK = jsonstore.lock_for(SETTINGS_FILE)
 
 USER_FIELDS = ("credentials", "oauth_token")
@@ -47,10 +51,22 @@ def get_refresh_token(slug: str):
     return (c.get("claudeAiOauth") or {}).get("refreshToken") or None
 
 
+def server_oauth_token():
+    """The subscription chosen for every user (CCCHAT_OAUTH_TOKEN_FILE), or None."""
+    if not SERVER_TOKEN_FILE:
+        return None
+    try:
+        token = Path(SERVER_TOKEN_FILE).read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return token if token.startswith("sk-ant-oat") else None
+
+
 def get_oauth_token(slug: str):
     """The long-lived `claude setup-token` (CLAUDE_CODE_OAUTH_TOKEN), or None. When set, sessions
-    authenticate with this env var directly — no per-user seed / refresh dance."""
-    return (get(slug) or {}).get("oauth_token") or None
+    authenticate with this env var directly — no per-user seed / refresh dance. The server's subscription
+    (server_oauth_token) comes before the user's own."""
+    return server_oauth_token() or (get(slug) or {}).get("oauth_token") or None
 
 
 def set_oauth_token(slug: str, token) -> str:

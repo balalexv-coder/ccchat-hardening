@@ -1080,7 +1080,11 @@ class Manager:
         rid = self._pinned_session_id(sess)
         base = f"claude --dangerously-skip-permissions{no_aq}{sp_arg}"
         launch = f"{base} --resume {rid} 2>/dev/null || {base}" if rid else base
-        _docker("exec", "-e", "IS_SANDBOX=1", c, "tmux", "new-session", "-d", "-s", "main",
+        # the token goes in at every claude launch too, not only at the container's creation: a subscription
+        # switched in .env reaches an existing container at its claude's next start
+        tok = settings_store.get_oauth_token(self._slug(sess))
+        tok_env = ["-e", f"CLAUDE_CODE_OAUTH_TOKEN={tok}"] if tok else []
+        _docker("exec", "-e", "IS_SANDBOX=1", *tok_env, c, "tmux", "new-session", "-d", "-s", "main",
                 "-x", "200", "-y", "50", "bash", "-lc", f"cd /workspace && {launch}")
         # enable mouse-wheel scrolling in terminal mode (forwards wheel to the TUI / enters copy-mode
         # in the shell) and keep a deep scrollback. Without this the wheel does nothing (mouse off).

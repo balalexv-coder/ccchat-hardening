@@ -23,6 +23,8 @@ services:
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - RESEND_FROM=${RESEND_FROM:-onboarding@resend.dev}
       - CCCHAT_BASE_URL=${CCCHAT_BASE_URL:-}
+      # One subscription for every user: the file of a `claude setup-token` value, under ./secrets (gitignored)
+      - CCCHAT_OAUTH_TOKEN_FILE=${CCCHAT_OAUTH_TOKEN_FILE:-}
       # Optional Cloudflare Access strict-JWT mode (set both to enable):
       # - CF_ACCESS_TEAM_DOMAIN=${CF_ACCESS_TEAM_DOMAIN:-}
       # - CF_ACCESS_AUD=${CF_ACCESS_AUD:-}
@@ -30,6 +32,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./work:/work
       - ./state:/state
+      - ./secrets:/secrets:ro
       - ./backend:/app/backend:ro
       - ./static:/app/static:ro
     networks:
